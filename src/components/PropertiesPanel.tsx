@@ -167,7 +167,7 @@ export const PropertiesPanel = () => {
               value={element.font?.size || 16}
               onChange={(e) =>
                 updateElement(element.id, {
-                  font: { ...element.font, size: parseInt(e.target.value) },
+                  font: { ...element.font, size: parseInt(e.target.value), family: element.font?.family || 'Arial' },
                 })
               }
               style={styles.input}
@@ -253,7 +253,7 @@ function getStyles(colors: ReturnType<typeof useThemeStore.getState>['colors']) 
     value: {
       minWidth: '30px',
       fontSize: '13px',
-      textAlign: 'right',
+      textAlign: 'right' as const,
       color: colors.text,
     },
     deleteButton: {

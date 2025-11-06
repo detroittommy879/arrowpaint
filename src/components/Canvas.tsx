@@ -167,12 +167,12 @@ export const Canvas = () => {
     setIsDraggingElement(true);
   }, [getElementById, selectElement, screenToWorld]);
 
-  const elementMouseMove = useCallback((e: React.MouseEvent, id: string) => {
+  const elementMouseMove = useCallback((e: React.MouseEvent, _id: string) => {
     if (!isDraggingElement) return;
     e.stopPropagation();
   }, [isDraggingElement]);
 
-  const elementMouseUp = useCallback((e: React.MouseEvent, id: string) => {
+  const elementMouseUp = useCallback((e: React.MouseEvent, _id: string) => {
     e.stopPropagation();
     setIsDraggingElement(false);
   }, []);
