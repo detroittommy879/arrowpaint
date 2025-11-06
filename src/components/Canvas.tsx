@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useCallback, useEffect } from 'react';
 import { useSceneStore, createDefaultElement } from '../state/sceneStore';
 import { useThemeStore } from '../state/themeStore';
 import { ArrowPaintElement } from '../types/types';
@@ -7,6 +7,12 @@ import { Ellipse } from './Ellipse';
 import { Diamond } from './Diamond';
 import { Arrow } from './Arrow';
 import { Text } from './Text';
+
+interface Viewport {
+  x: number;
+  y: number;
+  zoom: number;
+}
 
 export const Canvas = () => {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -21,7 +27,10 @@ export const Canvas = () => {
   } = useSceneStore();
   const { colors } = useThemeStore();
 
-  const [isDragging, setIsDragging] = useState(false);
+  const [viewport, setViewport] = useState<Viewport>({ x: 0, y: 0, zoom: 1 });
+  const [isPanning, setIsPanning] = useState(false);
+  const [panStart, setPanStart] = useState({ x: 0, y: 0 });
+  const [isDraggingElement, setIsDraggingElement] = useState(false);
   const [isDrawing, setIsDrawing] = useState(false);
   const [startPos, setStartPos] = useState({ x: 0, y: 0 });
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
@@ -29,22 +38,28 @@ export const Canvas = () => {
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [textValue, setTextValue] = useState('');
 
-  const getMousePosition = (e: React.MouseEvent) => {
+  const screenToWorld = useCallback((screenX: number, screenY: number) => {
     if (!svgRef.current) return { x: 0, y: 0 };
     const rect = svgRef.current.getBoundingClientRect();
     return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
+      x: (screenX - rect.left - viewport.x) / viewport.zoom,
+      y: (screenY - rect.top - viewport.y) / viewport.zoom,
     };
-  };
+  }, [viewport]);
 
-  const handleCanvasMouseDown = (e: React.MouseEvent) => {
+  const canvasMouseDown = useCallback((e: React.MouseEvent) => {
+    if (e.button === 1 || (e.button === 0 && (e as any).spaceKey)) {
+      setIsPanning(true);
+      setPanStart({ x: e.clientX - viewport.x, y: e.clientY - viewport.y });
+      return;
+    }
+
     if (activeTool === 'select') {
       selectElement(undefined);
       return;
     }
 
-    const pos = getMousePosition(e);
+    const pos = screenToWorld(e.clientX, e.clientY);
     setStartPos(pos);
 
     if (activeTool === 'arrow') {
@@ -64,10 +79,19 @@ export const Canvas = () => {
       setTempElement(newElement);
       setIsDrawing(true);
     }
-  };
+  }, [activeTool, viewport, screenToWorld, addElement, selectElement]);
 
-  const handleCanvasMouseMove = (e: React.MouseEvent) => {
-    const pos = getMousePosition(e);
+  const canvasMouseMove = useCallback((e: React.MouseEvent) => {
+    if (isPanning) {
+      setViewport(v => ({
+        ...v,
+        x: e.clientX - panStart.x,
+        y: e.clientY - panStart.y,
+      }));
+      return;
+    }
+
+    const pos = screenToWorld(e.clientX, e.clientY);
 
     if (isDrawing && tempElement) {
       if (activeTool === 'arrow' && tempElement.points) {
@@ -97,7 +121,7 @@ export const Canvas = () => {
           height: newHeight,
         });
       }
-    } else if (isDragging && selectedElementId) {
+    } else if (isDraggingElement && selectedElementId) {
       const element = getElementById(selectedElementId);
       if (element) {
         updateElement(selectedElementId, {
@@ -106,51 +130,64 @@ export const Canvas = () => {
         });
       }
     }
-  };
+  }, [isPanning, panStart, isDrawing, tempElement, activeTool, startPos, isDraggingElement, selectedElementId, dragOffset, screenToWorld, getElementById, updateElement]);
 
-  const handleCanvasMouseUp = (e: React.MouseEvent) => {
+  const canvasMouseUp = useCallback(() => {
+    if (isPanning) {
+      setIsPanning(false);
+    }
     if (isDrawing && tempElement) {
       addElement(tempElement);
       setTempElement(null);
       setIsDrawing(false);
     }
-    setIsDragging(false);
-  };
+    setIsDraggingElement(false);
+  }, [isPanning, isDrawing, tempElement, addElement]);
 
-  const handleElementMouseDown = (e: React.MouseEvent, id: string) => {
+  const canvasWheel = useCallback((e: React.WheelEvent) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? 0.9 : 1.1;
+    setViewport(v => ({
+      ...v,
+      zoom: Math.max(0.1, Math.min(5, v.zoom * delta)),
+    }));
+  }, []);
+
+  const elementMouseDown = useCallback((e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     const element = getElementById(id);
     if (!element) return;
 
     selectElement(id);
-    const pos = getMousePosition(e);
+    const pos = screenToWorld(e.clientX, e.clientY);
     setDragOffset({
       x: pos.x - element.x,
       y: pos.y - element.y,
     });
-    setIsDragging(true);
-  };
+    setIsDraggingElement(true);
+  }, [getElementById, selectElement, screenToWorld]);
 
-  const handleElementMouseMove = (e: React.MouseEvent, id: string) => {
-    if (!isDragging) return;
+  const elementMouseMove = useCallback((e: React.MouseEvent, id: string) => {
+    if (!isDraggingElement) return;
     e.stopPropagation();
-  };
+  }, [isDraggingElement]);
 
-  const handleElementMouseUp = (e: React.MouseEvent, id: string) => {
+  const elementMouseUp = useCallback((e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    setIsDragging(false);
-  };
+    setIsDraggingElement(false);
+  }, []);
 
-  const handleElementDoubleClick = (e: React.MouseEvent, id: string) => {
+  const elementDoubleClick = useCallback((e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     const element = getElementById(id);
     if (element?.type === 'text') {
+      selectElement(id);
       setEditingTextId(id);
       setTextValue(element.defaultText || '');
     }
-  };
+  }, [getElementById, selectElement]);
 
-  const handleTextEdit = (e: React.KeyboardEvent<SVGRectElement>) => {
+  const handleTextEdit = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && editingTextId) {
       updateElement(editingTextId, { defaultText: textValue });
       setEditingTextId(null);
@@ -161,10 +198,10 @@ export const Canvas = () => {
     const isSelected = element.id === selectedElementId;
     const commonProps = {
       isSelected,
-      onMouseDown: handleElementMouseDown,
-      onMouseMove: handleElementMouseMove,
-      onMouseUp: handleElementMouseUp,
-      onDoubleClick: handleElementDoubleClick,
+      onMouseDown: elementMouseDown,
+      onMouseMove: elementMouseMove,
+      onMouseUp: elementMouseUp,
+      onDoubleClick: elementDoubleClick,
     };
 
     switch (element.type) {
@@ -183,6 +220,27 @@ export const Canvas = () => {
     }
   };
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === ' ' && !(e as any).spaceKey) {
+        (e as any).spaceKey = true;
+      }
+    };
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.key === ' ') {
+        (e as any).spaceKey = false;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
+
   return (
     <svg
       ref={svgRef}
@@ -190,19 +248,25 @@ export const Canvas = () => {
       height="100%"
       style={{
         background: colors.canvas,
-        cursor: activeTool === 'select' ? 'default' : 'crosshair',
+        cursor: isPanning ? 'grabbing' : activeTool === 'select' ? 'default' : 'crosshair',
+        touchAction: 'none',
       }}
-      onMouseDown={handleCanvasMouseDown}
-      onMouseMove={handleCanvasMouseMove}
-      onMouseUp={handleCanvasMouseUp}
+      onMouseDown={canvasMouseDown}
+      onMouseMove={canvasMouseMove}
+      onMouseUp={canvasMouseUp}
+      onWheel={canvasWheel}
+      tabIndex={0}
+      aria-label="Drawing canvas. Use mouse wheel to zoom, middle mouse button or hold space to pan."
     >
-      {elements.map(renderElement)}
-      {tempElement && renderElement(tempElement)}
+      <g transform={`translate(${viewport.x}, ${viewport.y}) scale(${viewport.zoom})`}>
+        {elements.map(renderElement)}
+        {tempElement && renderElement(tempElement)}
+      </g>
 
       {editingTextId && (
         <foreignObject
-          x={getElementById(editingTextId)?.x || 0}
-          y={getElementById(editingTextId)?.y || 0}
+          x={(getElementById(editingTextId)?.x || 0) * viewport.zoom + viewport.x}
+          y={(getElementById(editingTextId)?.y || 0) * viewport.zoom + viewport.y}
           width={200}
           height={50}
         >
@@ -219,17 +283,29 @@ export const Canvas = () => {
             }}
             autoFocus
             style={{
-              fontSize: '16px',
-              fontFamily: 'Arial',
+              fontSize: `${16 * viewport.zoom}px`,
+              fontFamily: 'Noto Sans, Arial, sans-serif',
               border: `2px solid ${colors.accent}`,
               outline: 'none',
               padding: '4px',
               backgroundColor: colors.background,
               color: colors.text,
+              width: '100%',
+              height: '100%',
             }}
           />
         </foreignObject>
       )}
+
+      <text
+        x={20}
+        y={30}
+        fontSize="14"
+        fill={colors.textSecondary}
+        style={{ userSelect: 'none' }}
+      >
+        Zoom: {Math.round(viewport.zoom * 100)}%
+      </text>
     </svg>
   );
 };
