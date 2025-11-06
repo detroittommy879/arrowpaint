@@ -1,6 +1,7 @@
 import { Canvas } from './components/Canvas';
 import { Toolbar } from './components/Toolbar';
 import { PropertiesPanel } from './components/PropertiesPanel';
+import { SettingsPanel } from './components/SettingsPanel';
 
 function App() {
   return (
@@ -9,6 +10,7 @@ function App() {
       <div style={styles.content}>
         <Canvas />
         <PropertiesPanel />
+        <SettingsPanel />
       </div>
     </div>
   );

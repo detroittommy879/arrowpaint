@@ -40,18 +40,18 @@ const lightColors: ThemeColors = {
 };
 
 const darkColors: ThemeColors = {
-  background: '#1a1a1a',
-  surface: '#2d2d2d',
-  surfaceSecondary: '#3a3a3a',
-  text: '#e0e0e0',
-  textSecondary: '#a0a0a0',
-  border: '#4a4a4a',
-  accent: '#4A90E2',
-  accentHover: '#5fa8f0',
-  danger: '#e74c3c',
-  selection: '#4A90E2',
-  canvas: '#252525',
-  toolbar: '#1a1a1a',
+  background: '#0a0a0a',
+  surface: '#1e1e1e',
+  surfaceSecondary: '#2a2a2a',
+  text: '#ffffff',
+  textSecondary: '#b0b0b0',
+  border: '#3a3a3a',
+  accent: '#5fa8f0',
+  accentHover: '#7ab8ff',
+  danger: '#ff6b6b',
+  selection: '#5fa8f0',
+  canvas: '#0f0f0f',
+  toolbar: '#0a0a0a',
 };
 
 export const useThemeStore = create<ThemeStore>((set) => ({

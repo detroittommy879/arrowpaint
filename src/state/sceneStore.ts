@@ -31,7 +31,7 @@ const createDefaultElement = (type: ArrowPaintElement['type']): ArrowPaintElemen
     rotation: 0,
     zIndex: 0,
     style: {
-      strokeColor: '#000000',
+      strokeColor: '#ffffff',
       backgroundColor: 'transparent',
       strokeWidth: 2,
       strokeStyle: 'solid' as const,

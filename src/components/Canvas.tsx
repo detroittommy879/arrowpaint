@@ -1,12 +1,14 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { useSceneStore, createDefaultElement } from '../state/sceneStore';
 import { useThemeStore } from '../state/themeStore';
+import { useGridStore } from '../state/gridStore';
 import { ArrowPaintElement } from '../types/types';
 import { Rectangle } from './Rectangle';
 import { Ellipse } from './Ellipse';
 import { Diamond } from './Diamond';
 import { Arrow } from './Arrow';
 import { Text } from './Text';
+import { Grid } from './Grid';
 
 interface Viewport {
   x: number;
@@ -259,6 +261,7 @@ export const Canvas = () => {
       aria-label="Drawing canvas. Use mouse wheel to zoom, middle mouse button or hold space to pan."
     >
       <g transform={`translate(${viewport.x}, ${viewport.y}) scale(${viewport.zoom})`}>
+        <Grid width={10000} height={10000} viewport={viewport} />
         {elements.map(renderElement)}
         {tempElement && renderElement(tempElement)}
       </g>
