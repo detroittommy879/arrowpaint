@@ -174,9 +174,12 @@ export const Canvas = () => {
   }, [isDraggingElement]);
 
   const elementMouseUp = useCallback((e: React.MouseEvent, _id: string) => {
-    e.stopPropagation();
+    // Only stop propagation when not drawing (i.e., when selecting/dragging existing elements)
+    if (!isDrawing) {
+      e.stopPropagation();
+    }
     setIsDraggingElement(false);
-  }, []);
+  }, [isDrawing]);
 
   const elementDoubleClick = useCallback((e: React.MouseEvent, id: string) => {
     e.stopPropagation();
