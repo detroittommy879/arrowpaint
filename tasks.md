@@ -49,7 +49,92 @@ You mentioned SSR for monetization. Let's clarify:
 
 ---
 
-### **Task List for the LLM Agent**
+---
+
+## **Project Status: Completed & In Progress**
+
+### ✅ **PHASE 1 & 2: Core Features (COMPLETED)**
+
+The following features have been successfully implemented:
+
+1. **Project Setup** ✓
+   - Initialized Vite + React + TypeScript project
+   - Project structure with /components, /state, /types
+   - Full TypeScript type definitions for ArrowPaintScene and ArrowPaintElement
+
+2. **Core Canvas** ✓
+   - SVG-based canvas with full viewport support
+   - Zoom functionality (mouse wheel, 10%-500%)
+   - Pan functionality (middle mouse button or space+drag)
+   - Viewport coordinate transformation system
+
+3. **Drawing Tools** ✓
+   - Rectangle tool (with click-and-drag sizing)
+   - Ellipse tool (with click-and-drag sizing)
+   - Diamond tool (with click-and-drag sizing)
+   - Arrow tool (with start/end point definition)
+   - Text tool (with double-click editing)
+
+4. **State Management** ✓
+   - Zustand-based sceneStore
+   - Add, update, delete, select elements
+   - Complete undo/redo system with history snapshots
+
+5. **UI Components** ✓
+   - Toolbar with tool selection buttons
+   - Properties Panel for styling selected elements
+   - Settings Panel with grid controls
+   - Undo/Redo/Clear functionality
+
+6. **Theme System** ✓
+   - Dark mode (default) and light mode
+   - Theme-aware color system
+   - Theme toggle button
+
+7. **Grid System** ✓
+   - Toggleable grid overlay
+   - Adjustable grid size (5-100px)
+   - Snap-to-grid checkbox (UI prepared, implementation pending)
+
+8. **Internationalization** ✓
+   - react-i18next integration
+   - Support for 6 languages: EN, ES, FR, DE, ZH, JA
+   - Language selector in toolbar
+
+9. **Typography** ✓
+   - Google Fonts integration (Noto Sans)
+   - Font loading and application to UI
+
+10. **Accessibility** ✓
+    - ARIA labels for all interactive elements
+    - Keyboard navigation support
+    - Screen reader compatible
+
+11. **Advanced Features** ✓
+    - Visual selection indicators with animated selection borders
+    - 8 resize handles for precise element editing
+    - Element selection with click
+    - Drag to move selected elements
+    - Proper mouse event handling for all tools
+
+### 🐛 **FIXED CRITICAL BUGS**
+
+- **Mouse Up Detection Fix** (Commit 8f69721)
+  - Issue: Rectangle and arrow tools failed to detect mouse up events
+  - Solution: Modified event propagation in elementMouseUp handler
+  - Result: All drawing tools now work correctly
+
+### 📊 **Test Coverage**
+
+- Manual testing completed for all drawing tools
+- All tools properly detect mouse up events
+- Canvas interaction (zoom, pan) verified working
+- Theme switching functional
+- Language switching functional
+
+---
+
+## **Task List for the LLM Agent**
 
 Here is a phased development plan. You can give these tasks to an agent one by one.
 
@@ -93,3 +178,216 @@ Here is a phased development plan. You can give these tasks to an agent one by o
 *   **Task 4.5:** Implement a "Share" feature that generates a unique, public URL for a diagram. This page would use the `ArrowPaintViewer` to display the saved scene. This is a great place to use SSR (e.g., with Next.js) to render the viewer's initial state.
 *   **Task 4.6:** Refine the UI/UX. Add alignment tools, layering (z-index controls), grouping of elements, and other quality-of-life features found in Excalidraw.
 *   **Task 4.7:** Prepare for deployment. Containerize the application using Docker and deploy it to a service like Vercel (for the frontend/Next.js parts) and Railway or Fly.io (for the backend API and database).
+
+---
+
+## **🚀 PHASE 5: Enhanced User Experience & Export (NEXT PRIORITIES)**
+
+### **5.1: Visual Design Improvements**
+
+*   **Task 5.1.1:** Make UI look more polished like Excalidraw
+    - Improve button designs with better hover states and active states
+    - Add icons to toolbar buttons
+    - Improve panel layouts with better spacing and typography
+    - Add tooltips to all buttons
+    - Implement better visual hierarchy
+
+*   **Task 5.1.2:** Enhanced Typography & Font System
+    - Add 10-15 popular Google Fonts (Roboto, Open Sans, Lato, Poppins, etc.)
+    - Create font picker component with preview
+    - Support for any Google Font (user can type font name)
+    - Font weight options (light, regular, medium, bold)
+    - Default to a nicer font for text elements
+
+*   **Task 5.1.3:** Rounded Corners System
+    - Add corner radius control to Properties Panel
+    - Set sane defaults: rectangles 8px radius, ellipses 0px, diamonds 0px
+    - Visual slider for adjusting roundedness (0-50px)
+    - Show live preview as user adjusts
+
+*   **Task 5.1.4:** Shape Rotation & Angles
+    - Add rotation control to Properties Panel
+    - Add rotation handle to selected elements
+    - Support rotation in 15-degree increments via keyboard
+    - Visual rotation indicator
+    - Rotation origin point display
+
+*   **Task 5.1.5:** Arrow Style Improvements
+    - Change default arrow stroke style from solid to dotted
+    - Add arrow head size control (small, medium, large)
+    - Add arrow head style options (triangle, chevron, line)
+    - Double-headed arrow option
+
+### **5.2: Advanced Drawing Tools**
+
+*   **Task 5.2.1:** Image Support
+    - Add "Insert Image" button to toolbar
+    - File upload dialog with drag-and-drop
+    - Support JPG, PNG, SVG, WebP formats
+    - Resize and position images like other elements
+    - Image properties panel (opacity, rotation)
+    - Option to embed images as base64 or reference external URLs
+
+*   **Task 5.2.2:** Enhanced Text Features
+    - Multi-line text support with automatic wrapping
+    - Text alignment (left, center, right)
+    - Text box with background color
+    - Link support in text (clickable URLs)
+    - Text content search
+
+*   **Task 5.2.3:** Path Drawing Tool
+    - Freehand drawing tool for custom shapes
+    - Bezier curve tool for smooth paths
+    - Convert freehand paths to simplified shapes
+    - Path editing with control points
+
+### **5.3: Cool Visual Effects**
+
+*   **Task 5.3.1:** Jagged/Random Line Effects
+    - Add "Roughness" or "Wobble" control to all stroke-based elements
+    - Visual slider: 0 (perfect) to 10 (very rough)
+    - Apply to rectangles, diamonds, arrows
+    - Preview in real-time
+
+*   **Task 5.3.2:** Animated Line Effects
+    - Make jagged lines animate (swaying, pulsing)
+    - Speed control for animations
+    - Multiple animation types: gentle-sway, bounce, morph
+    - Toggle animation on/off per element
+
+*   **Task 5.3.3:** Advanced Animation Library
+    - Marching ants for dashed lines (working, needs refinement)
+    - Color cycling through elements
+    - Pulse/glow effects
+    - Drawing animation (element appears to be drawn)
+    - Breathing effect (subtle size oscillation)
+
+### **5.4: Export & Integration**
+
+*   **Task 5.4.1:** Enhanced Export Options
+    - Export to JSON (already exists - enhance format)
+    - Export to SVG (single file, clean)
+    - Export to PNG/JPG (high resolution, transparent background option)
+    - Export to React component code (component with inline styles)
+    - Export to vanilla HTML/CSS/JavaScript snippet
+    - Export to markdown with embedded SVG
+
+*   **Task 5.4.2:** Embed Snippet Generator
+    - Generate self-contained HTML snippet for websites
+    - Inline all styles and JavaScript
+    - Copy-to-clipboard button
+    - Preview how snippet looks standalone
+    - Generate iframe embed code
+
+*   **Task 5.4.3:** Code Integration Templates
+    - Export as React component (.tsx file)
+    - Export as Vue component (.vue file)
+    - Export as Web Component (Custom Element)
+    - Export as plain JavaScript library
+    - Each with documentation examples
+
+*   **Task 5.4.4:** Multi-Language Rendering Library
+    - Create `arrowpaint-renderer` npm package
+    - Support rendering in JavaScript/TypeScript
+    - Support rendering in Python (for documentation)
+    - Support rendering in PHP (for CMS integration)
+    - Support rendering in Go (for web services)
+    - Support rendering in Rust (for performance-critical apps)
+    - Each renderer takes JSON scene + translations + theme
+    - Consistent API across all languages
+
+### **5.5: User Experience Enhancements**
+
+*   **Task 5.5.1:** Keyboard Shortcuts
+    - V: Select tool
+    - R: Rectangle
+    - O: Ellipse
+    - D: Diamond
+    - A: Arrow
+    - T: Text
+    - Delete: Remove selected
+    - Ctrl+Z: Undo
+    - Ctrl+Y: Redo
+    - Ctrl+C/V: Copy/paste elements
+    - Arrow keys: Nudge selected elements
+    - Shift+Arrow: Nudge by 10px
+
+*   **Task 5.5.2:** Copy/Paste System
+    - Duplicate selected elements (Ctrl+D)
+    - Copy element to clipboard
+    - Paste from clipboard
+    - Multi-select copy/paste
+
+*   **Task 5.5.3:** Snapping System (implement existing UI)
+    - Connect elements with snap points
+    - Smart guides when moving/aligning elements
+    - Snap to canvas edges
+    - Snap to other elements
+    - Snap to grid (implement existing checkbox)
+
+*   **Task 5.5.4:** Multi-Selection
+    - Click-drag selection box
+    - Ctrl+Click to add/remove from selection
+    - Select all (Ctrl+A)
+    - Group selected elements
+    - Ungroup grouped elements
+
+*   **Task 5.5.5:** Element Library/Palette
+    - Save favorite shapes/styles as templates
+    - Drag from palette to canvas
+    - Categories: Basic shapes, UI elements, Flowchart, etc.
+    - Community templates sharing (future)
+
+### **5.6: Code Quality & Testing**
+
+*   **Task 5.6.1:** Automated Testing (expand Playwright)
+    - Drawing tool tests (all 5 tools)
+    - Undo/redo tests
+    - Element property modification tests
+    - Theme switching tests
+    - Export/import tests
+    - Keyboard shortcut tests
+
+*   **Task 5.6.2:** Performance Optimization
+    - Canvas virtualization for large scenes
+    - Debounce redraw on rapid changes
+    - Web Workers for complex calculations
+    - Lazy loading of translations/fonts
+
+*   **Task 5.6.3:** Documentation
+    - Complete API documentation
+    - Usage examples
+    - Integration guides
+    - Video tutorials
+
+---
+
+## **📋 PRIORITY RANKING**
+
+**HIGH PRIORITY (Do Next):**
+1. Visual polish (5.1.1) - Make it look professional
+2. Font picker (5.1.2) - Add more Google Fonts
+3. Rounded corners (5.1.3) - Improve shape defaults
+4. Export React component (5.4.2) - Practical for users
+
+**MEDIUM PRIORITY:**
+5. Image support (5.2.1)
+6. Rotation tool (5.1.4)
+7. Arrow improvements (5.1.5)
+8. Jagged line effects (5.3.1)
+
+**LOWER PRIORITY:**
+9. Multi-language renderer (5.4.4)
+10. Path drawing (5.2.3)
+11. Advanced animations (5.3.2-5.3.3)
+
+---
+
+## **📚 NOTES**
+
+- Current application is fully functional on port 4174
+- All core drawing tools work correctly (rectangle, ellipse, diamond, arrow, text)
+- Undo/redo, zoom, pan all working
+- Theme system (dark/light) operational
+- 6 language support working
+- Grid system UI complete (needs snap implementation)
