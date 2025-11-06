@@ -18,8 +18,6 @@ export const Grid: React.FC<GridProps> = ({ width, height, viewport }) => {
   const offsetY = viewport.y % scaledSize;
 
   const lines = [];
-  const viewWidth = width / viewport.zoom;
-  const viewHeight = height / viewport.zoom;
 
   for (let x = -offsetX; x < width; x += scaledSize) {
     lines.push(

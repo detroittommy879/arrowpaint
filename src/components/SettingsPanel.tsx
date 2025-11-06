@@ -104,7 +104,7 @@ function getStyles(colors: ReturnType<typeof useThemeStore.getState>['colors']) 
       alignItems: 'center',
       marginBottom: '8px',
       gap: '8px',
-      flexWrap: 'wrap',
+      flexWrap: 'wrap' as const,
     },
     label: {
       fontSize: '13px',
@@ -123,7 +123,7 @@ function getStyles(colors: ReturnType<typeof useThemeStore.getState>['colors']) 
     value: {
       minWidth: '40px',
       fontSize: '13px',
-      textAlign: 'right',
+      textAlign: 'right' as const,
       color: colors.text,
     },
     info: {

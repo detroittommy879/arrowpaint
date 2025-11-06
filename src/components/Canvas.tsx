@@ -1,7 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { useSceneStore, createDefaultElement } from '../state/sceneStore';
 import { useThemeStore } from '../state/themeStore';
-import { useGridStore } from '../state/gridStore';
 import { ArrowPaintElement } from '../types/types';
 import { Rectangle } from './Rectangle';
 import { Ellipse } from './Ellipse';
